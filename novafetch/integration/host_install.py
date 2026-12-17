@@ -71,13 +71,28 @@ def launcher_content(python: str) -> tuple[str, str]:
 
 
 def manifest_dirs(browser: str, home: Path | None = None) -> list[Path]:
-    """Directories the browser reads host manifests from (this OS)."""
-    home = home or Path.home()
+    """Directories the browser reads host manifests from (this OS).
+
+    An explicit ``home`` is an override (tests, portable layouts):
+    everything stays under it and the registry is left alone.
+    """
     if sys.platform == "win32":
         # Windows reads the manifest path from the registry; the file
-        # itself can live in our app-data dir.
-        local = Path(os.environ.get("LOCALAPPDATA", home / "AppData/Local"))
-        return [local / "NovaFetch" / "native-host"]
+        # itself can live in our app-data dir. One subdir per browser:
+        # Chrome/Edge (allowed_origins) and Firefox
+        # (allowed_extensions) manifests differ, so sharing one file
+        # would let the last browser installed overwrite the others.
+        if home is not None:
+            local = home / "AppData" / "Local"
+        else:
+            local = Path(
+                os.environ.get(
+                    "LOCALAPPDATA",
+                    Path.home() / "AppData" / "Local",
+                )
+            )
+        return [local / "NovaFetch" / "native-host" / browser]
+    home = home or Path.home()
     if sys.platform == "darwin":
         base = home / "Library" / "Application Support"
         return {
@@ -189,7 +204,7 @@ def install(
                 encoding="utf-8",
             )
             written.append(manifest_path)
-            if sys.platform == "win32":
+            if sys.platform == "win32" and home is None:
                 _write_registry(browser, manifest_path)
                 print(f"[{browser}] registry: HKCU\\{registry_key(browser)}")
     return written
@@ -212,7 +227,7 @@ def uninstall(
                     if not dry_run:
                         path.unlink()
                     removed.append(path)
-        if sys.platform == "win32" and not dry_run:
+        if sys.platform == "win32" and home is None and not dry_run:
             _delete_registry(browser)
     return removed
 
