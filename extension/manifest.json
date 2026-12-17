@@ -1,0 +1,48 @@
+{
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "NovaFetch"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "description": "Send browser downloads and detected media streams (HLS/DASH/direct) to the NovaFetch download manager.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuk3F0TmGlNkOJHqt/g/9r5iWp2LvMvg+2WjketcVL0LHIEsXuFytUeEWT13MYecuEDsF5kpsOeY6q8MA+xlYfAVokFnDgIjS0pc17tw1XlQIIBcvSHxX3tpWTmJnSS+XaegKKsPQITUlOfcAfi9ZM2G7BEJDwZA2RYQfZ6MGQ0ekb8m+tZ9NrqnSzn2iMGLyPjInkGxUx7135jTIReZH+hkscAvUT9f5a8hsYKo3st3fOdOqd+8J39fHqxsU2hZ7dmhlUvue4FS2peSSjbFNHbfny4FBjow/PKEDNwJPnnSBe4FzbTT5MNyvShbmxoXRYWkA/6+CoggU+vIwcDX0/QIDAQAB",
+  "manifest_version": 3,
+  "name": "NovaFetch",
+  "options_page": "options.html",
+  "permissions": [
+    "downloads",
+    "contextMenus",
+    "cookies",
+    "storage",
+    "nativeMessaging",
+    "webRequest",
+    "tabs"
+  ],
+  "version": "1.0.0",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NovaFetch capture settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="options">
+  <header>
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div>
+      <h1>Capture settings</h1>
+      <p id="status"><span id="status-dot" class="dot unknown"></span><span id="status-text">Checking…</span></p>
+    </div>
+  </header>
+
+  <p class="hint">
+    These rules decide which browser downloads are sent to NovaFetch.
+    When the app is running its Browser settings are authoritative and
+    overwrite this copy; these values are the fallback for when the
+    app is closed (captures then queue for the next launch).
+  </p>
+
+  <label class="row toggle-row">
+    <span>
+      <strong>Capture downloads</strong>
+      <small>Master switch for automatic capture</small>
+    </span>
+    <input type="checkbox" id="enabled">
+  </label>
+
+  <label class="field">
+    <span>File extensions to capture</span>
+    <textarea id="extensions" spellcheck="false"></textarea>
+    <small>Comma-separated, e.g. zip, mp4, pdf. Leave empty to capture every extension.</small>
+  </label>
+
+  <label class="field">
+    <span>Minimum size (KiB)</span>
+    <input type="number" id="min-size" min="0" step="1">
+    <small>Smaller downloads stay in the browser. 0 = no minimum. Unknown sizes are captured.</small>
+  </label>
+
+  <label class="field">
+    <span>Never capture from these domains</span>
+    <textarea id="ignore-domains" spellcheck="false"></textarea>
+    <small>Comma-separated. A domain also covers its subdomains.</small>
+  </label>
+
+  <div class="actions">
+    <button id="save" class="primary">Save</button>
+    <button id="reset">Reset to defaults</button>
+  </div>
+  <p class="hint" id="hint"></p>
+
+  <script src="rules.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

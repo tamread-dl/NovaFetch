@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div>
+      <h1>NovaFetch</h1>
+      <p id="status"><span id="status-dot" class="dot unknown"></span><span id="status-text">Checking…</span></p>
+    </div>
+  </header>
+
+  <label class="row toggle-row">
+    <span>
+      <strong>Capture downloads</strong>
+      <small>Send matching downloads to NovaFetch</small>
+    </span>
+    <input type="checkbox" id="capture-toggle">
+  </label>
+
+  <section id="streams-section" hidden>
+    <h2>Media on this page</h2>
+    <ul id="streams"></ul>
+  </section>
+
+  <div class="actions">
+    <button id="show-app" class="primary">Open NovaFetch</button>
+    <button id="open-options">Capture settings…</button>
+  </div>
+
+  <p class="hint" id="hint"></p>
+  <script src="popup.js"></script>
+</body>
+</html>
