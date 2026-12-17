@@ -349,3 +349,26 @@ tests/          pytest suite with local HTTP server fixture (+ js/ mirrors)
 screenshots/    offscreen-rendered UI shots (scripts/screenshot_ui.py)
 .github/        Windows build workflow (installer + portable + release)
 ```
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org).
+
+Team roles:
+
+- [Mahmoud Metwally](https://github.com/tamread-dl) — author and maintainer;
+  approves releases and signing requests.
+
+Releases are built from source by the GitHub Actions workflow in this
+repository; only artifacts built from tagged source in this repository are
+submitted for signing.
+
+## Privacy
+
+NovaFetch runs entirely on your computer. It collects no personal data, has
+no accounts, no telemetry, and no cloud dependency. Download history,
+settings, and credentials stay on your device (credentials in the operating
+system credential store). The optional update check is off unless you
+configure an update feed URL yourself, in which case NovaFetch only requests
+that URL. No data is retained by the project because none is received.
