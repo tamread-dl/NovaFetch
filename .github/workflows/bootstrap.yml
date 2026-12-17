@@ -1,0 +1,83 @@
+name: Bootstrap NovaFetch
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f NovaFetch-1.0.0-source.zip ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.check.outputs.go == 'true'
+        run: |
+          unzip -q NovaFetch-1.0.0-source.zip
+          cp -a NovaFetch-1.0.0/. .
+          rm -rf NovaFetch-1.0.0 NovaFetch-1.0.0-source.zip .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "NovaFetch 1.0.0 - initial import"
+          git push
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        shell: pwsh
+        run: |
+          if (Test-Path NovaFetch-1.0.0-source.zip) { "go=true" >> $env:GITHUB_OUTPUT } else { "go=false" >> $env:GITHUB_OUTPUT }
+      - if: steps.check.outputs.go == 'true'
+        shell: pwsh
+        run: |
+          Expand-Archive NovaFetch-1.0.0-source.zip -DestinationPath _src
+          Copy-Item -Recurse -Force _src/NovaFetch-1.0.0/* .
+          Copy-Item -Recurse -Force _src/NovaFetch-1.0.0/.github . -ErrorAction SilentlyContinue
+      - if: steps.check.outputs.go == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.check.outputs.go == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[full]" pytest pyinstaller pillow
+      - if: steps.check.outputs.go == 'true'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - if: steps.check.outputs.go == 'true'
+        run: |
+          python scripts/make_icon.py
+          python -m PyInstaller packaging/novafetch.spec --noconfirm --distpath dist --workpath build/pyinstaller
+          Copy-Item -Recurse extension dist/NovaFetch/extension
+      - if: steps.check.outputs.go == 'true'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python scripts/smoke_bundle.py dist/NovaFetch
+      - if: steps.check.outputs.go == 'true'
+        run: python scripts/make_portable.py dist/NovaFetch
+      - if: steps.check.outputs.go == 'true'
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DMyAppVersion=1.0.0" packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: steps.check.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaFetch-1.0.0-windows
+          path: |
+            dist-release/NovaFetch-*-setup.exe
+            dist-release/NovaFetch-*-portable.zip
+          if-no-files-found: error
+      - if: steps.check.outputs.go == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist-release/NovaFetch-*-setup.exe dist-release/NovaFetch-*-portable.zip --title "NovaFetch 1.0.0" --notes "Windows installer + portable zip. Unsigned build: SmartScreen may warn on first run (More info -> Run anyway)."
