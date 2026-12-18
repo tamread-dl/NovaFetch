@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
+  <app appid='jpadeccnaogmfhlfemlhooddakanoddj'>
+    <updatecheck codebase='https://raw.githubusercontent.com/tamread-dl/NovaFetch/main/updates/novafetch-extension.crx' version='1.0.0' />
+  </app>
+</gupdate>
